@@ -65,10 +65,18 @@ nav a:hover{text-decoration:underline}
 #packets .gone{fill:var(--warn);stroke:none}
 .pick{grid-column:1/-1}
 .pick h2{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:700;font-stretch:88%}
-.scenarios{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-.scenarios button{min-height:48px;padding:8px 20px;border:2px solid #8a88a3;background:none;color:#fff;font:650 1.1rem/1 "Anek Latin",system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
-.scenarios button:hover{border-color:#fff}
-.scenarios [aria-pressed=true]{background:var(--red);border-color:var(--red)}
+.pick p{margin-top:8px;font-size:1.2rem;color:#d6d4e4}
+.scenarios{display:flex;flex-wrap:wrap;gap:14px 12px;margin-top:16px}
+.scenarios button,#store{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:8px 20px 8px 16px;border:0;border-radius:8px;background:#fff;color:var(--ink);box-shadow:0 5px 0 #8f8da8;font:700 1.1rem/1 "Anek Latin",system-ui,sans-serif;cursor:pointer;touch-action:manipulation;transition:transform .1s,box-shadow .1s,background .15s}
+.scenarios button::before,#store::before{content:"";width:12px;height:14px;background:var(--red);clip-path:polygon(0 0,100% 50%,0 100%)}
+.scenarios button:hover,#store:hover{background:#ffe3e7;transform:translateY(-2px);box-shadow:0 7px 0 #8f8da8}
+.scenarios button:active,#store:active,.scenarios [aria-pressed=true]{transform:translateY(4px);box-shadow:0 1px 0 #8f8da8}
+.scenarios [aria-pressed=true]{background:var(--red);color:#fff;box-shadow:0 1px 0 #6d0a1a}
+.scenarios [aria-pressed=true]:hover{background:#d0182f;transform:translateY(4px);box-shadow:0 1px 0 #6d0a1a}
+.scenarios [aria-pressed=true]::before{background:#fff}
+/* A ring draws the eye to the first button until any of them is used */
+[data-untouched] button:first-child{animation:ring 1.6s ease-out 4}
+@keyframes ring{from{outline:3px solid #fff;outline-offset:0}to{outline:3px solid transparent;outline-offset:9px}}
 .summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;min-height:5.4rem}
 .summary dl{display:flex;gap:22px}
 .summary dl div{display:flex;flex-direction:column;min-width:3.4rem}
@@ -134,9 +142,8 @@ video{grid-column:1/-1;display:block;width:100%}
 .full .cells{border-color:#f6b92b}
 .disk.new{flex-grow:0;opacity:0}
 #pool-state{min-height:3em;max-width:62ch;margin-top:4px}
-#store{min-height:52px;padding:8px 24px;border:0;background:#fff;color:var(--ink);font:700 1.15rem/1 "Anek Latin",system-ui,sans-serif;cursor:pointer}
-#store:hover{background:var(--red);color:#fff}
-#store[aria-disabled=true]{opacity:.5;cursor:default;background:#fff;color:var(--ink)}
+#store{margin-bottom:5px}
+#store[aria-disabled=true]{opacity:.5;cursor:default;background:#fff;transform:none;box-shadow:0 5px 0 #8f8da8}
 
 #experience{border-top:2px solid var(--ink)}
 .job{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:24px clamp(32px,6vw,80px);margin-top:64px}
@@ -181,12 +188,12 @@ footer .wrap{padding-block:clamp(64px,9vw,112px)}
   #pool-state{min-height:4.5em}
   .code pre{font-size:12.5px;padding:16px}
   .summary{gap:16px;min-height:7.6rem}.summary dl{gap:12px}
-  .scenarios{gap:8px}.scenarios button{padding:8px 14px;font-size:1rem}
+  .scenarios{gap:12px 8px}.scenarios button{padding:8px 14px 8px 12px;gap:8px;font-size:1rem}
   .job dl div{grid-template-columns:5.4rem minmax(0,1fr);gap:12px}
   .speed .now b{font-size:1.8rem}
   .job dt{font-size:1.65rem}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}</style>
+@media(prefers-reduced-motion:reduce){.scenarios button,#store{animation:none!important;transition:none}html{scroll-behavior:auto}</style>
 </head>
 <body>
 <a class="skip" href="#skills">Skip to skills and projects</a>
@@ -210,7 +217,8 @@ footer .wrap{padding-block:clamp(64px,9vw,112px)}
   <div class="wrap">
     <div class="pick">
       <h2 id="demo-title">Pay ₹499. Now break something.</h2>
-      <div class="scenarios" id="scenarios">
+      <p>Click a scenario to run it.</p>
+      <div class="scenarios" id="scenarios" data-untouched>
         <button type="button" data-run="happy" aria-pressed="false">Happy path</button>
         <button type="button" data-run="idempotency" aria-pressed="false">Idempotency</button>
         <button type="button" data-run="reconciliation" aria-pressed="false">Reconciliation</button>
@@ -237,7 +245,7 @@ footer .wrap{padding-block:clamp(64px,9vw,112px)}
     </svg>
     <div class="panel">
       <div class="summary">
-        <p id="about" role="status">Pick a scenario to send a payment through the system.</p>
+        <p id="about" role="status">Each one sends a payment through this system and shows what happens.</p>
         <dl>
           <div><dt>requests</dt><dd id="requests">0</dd></div>
           <div><dt>charges</dt><dd id="charges">0</dd></div>
@@ -551,6 +559,7 @@ footer .wrap{padding-block:clamp(64px,9vw,112px)}
   for (const button of buttons) {
     button.addEventListener('click', async () => {
       const run = ++current;
+      $('scenarios').removeAttribute('data-untouched');
       const scenario = scenarios[button.dataset.run];
       buttons.forEach(b => b.setAttribute('aria-pressed', b === button));
       document.querySelectorAll('.down, .lost').forEach(e => e.classList.remove('down', 'lost'));
